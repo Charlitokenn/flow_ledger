@@ -1,6 +1,6 @@
 "use client";
 
-import type { ColumnDef, Table } from "@tanstack/react-table";
+import type { ColumnDef, Row, Table } from "@tanstack/react-table";
 import { MoreHorizontal } from "lucide-react";
 import * as React from "react";
 import { DataTable } from "@/components/data-table/data-table";
@@ -30,7 +30,13 @@ export interface ReusableDataTableConfig<TData> {
   
   // Pagination
   pageCount?: number;
-  
+
+  // Data mode: false (default) sorts, filters, and paginates the local `data`
+  // client-side. Set true to defer to server-side handling.
+  manualPagination?: boolean;
+  manualSorting?: boolean;
+  manualFiltering?: boolean;
+
   // Table state
   initialState?: {
     sorting?: Array<{ id: Extract<keyof TData, string>; desc: boolean }>;
@@ -158,6 +164,9 @@ export function ReusableDataTable<TData extends Record<string, any>>({
   data,
   columns: baseColumns,
   pageCount = Math.ceil(data.length / 10),
+  manualPagination = false,
+  manualSorting = false,
+  manualFiltering = false,
   initialState = {},
   getRowId,
   enableRowSelection = false,
@@ -197,6 +206,9 @@ export function ReusableDataTable<TData extends Record<string, any>>({
     data,
     columns,
     pageCount,
+    manualPagination,
+    manualSorting,
+    manualFiltering,
     initialState: {
       sorting: (initialState.sorting || []) as any,
       pagination: initialState.pagination || { pageSize: 10, pageIndex: 0 },
@@ -207,7 +219,8 @@ export function ReusableDataTable<TData extends Record<string, any>>({
     enableRowSelection: enableRowSelection
       ? enableMultiRowSelection
         ? true
-        : (row) => !table.getIsSomeRowsSelected() || row.getIsSelected()
+        : (row: Row<TData>): boolean =>
+            !table.getIsSomeRowsSelected() || row.getIsSelected()
       : false,
   });
 

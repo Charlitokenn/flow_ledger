@@ -65,8 +65,10 @@ interface UseDataTableProps<TData>
   scroll?: boolean;
   shallow?: boolean;
   startTransition?: React.TransitionStartFunction;
-  // Add option to choose between manual and automatic pagination
+  // Choose between manual (server-side) and automatic (client-side) modes
   manualPagination?: boolean;
+  manualSorting?: boolean;
+  manualFiltering?: boolean;
 }
 
 export function useDataTable<TData>(props: UseDataTableProps<TData>) {
@@ -83,7 +85,9 @@ export function useDataTable<TData>(props: UseDataTableProps<TData>) {
     scroll = false,
     shallow = true,
     startTransition,
-    manualPagination = false, // Default to automatic pagination
+    manualPagination = false, // Default to automatic (client-side) pagination
+    manualSorting = false, // Default to automatic (client-side) sorting
+    manualFiltering = false, // Default to automatic (client-side) filtering
     ...tableProps
   } = props;
   const pageKey = queryKeys?.page ?? PAGE_KEY;
@@ -300,10 +304,10 @@ export function useDataTable<TData>(props: UseDataTableProps<TData>) {
     getFacetedRowModel: getFacetedRowModel(),
     getFacetedUniqueValues: getFacetedUniqueValues(),
     getFacetedMinMaxValues: getFacetedMinMaxValues(),
-    // Use the prop value for manual pagination
+    // Use the prop values so local-data tables sort and filter client-side
     manualPagination: manualPagination,
-    manualSorting: true,
-    manualFiltering: true,
+    manualSorting: manualSorting,
+    manualFiltering: manualFiltering,
     meta: {
       ...tableProps.meta,
       queryKeys: {
